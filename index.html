@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Google Maps</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      background: #000000;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .screen-fade {
+      animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Smooth Green + Pink Neon Glow */
+    @keyframes neonPulse {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(22, 242, 135, 0.35), 0 0 34px rgba(255, 31, 90, 0.28);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(255, 31, 90, 0.45), 0 0 42px rgba(22, 242, 135, 0.35);
+      }
+    }
+
+    .neon-gp-card {
+      position: relative;
+      background: linear-gradient(135deg, rgba(22, 242, 135, 0.08), rgba(255, 31, 90, 0.08));
+      border: 1.5px solid transparent;
+      background-clip: padding-box;
+      animation: neonPulse 3.2s ease-in-out infinite;
+    }
+
+    .neon-gp-card::before {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(120deg, #16f287, #ff1f5a, #16f287);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glow-green-text {
+      color: #16f287;
+      text-shadow: 0 0 14px rgba(22, 242, 135, 0.7);
+    }
+
+    .glow-pink-icon {
+      background: rgba(255, 31, 90, 0.16);
+      color: #ff1f5a;
+      box-shadow: 0 0 18px rgba(255, 31, 90, 0.45);
+      border: 1px solid rgba(255, 31, 90, 0.45);
+    }
+
+    .pink-outline-btn {
+      border: 1.5px solid #ff1f5a;
+      background: rgba(255, 31, 90, 0.08);
+      color: #ff1f5a;
+      box-shadow: 0 0 20px rgba(255, 31, 90, 0.32), 0 0 36px rgba(22, 242, 135, 0.14);
+      transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pink-outline-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 31, 90, 0.18);
+    }
+
+    .ios-alert-backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: alertBgIn 0.2s ease forwards;
+    }
+
+    .ios-alert-box {
+      width: 270px;
+      background: rgba(242, 242, 247, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 14px;
+      color: #000000;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: alertPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes alertBgIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes alertPop {
+      from { opacity: 0; transform: scale(1.12); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .ios-alert-btn {
+      border-top: 0.5px solid rgba(60, 60, 67, 0.29);
+      color: #007aff;
+      font-size: 17px;
+      font-weight: 500;
+      padding: 11px 16px;
+      width: 100%;
+      text-align: center;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .ios-alert-btn:active {
+      background: rgba(0, 0, 0, 0.08);
+    }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
+</head>
+<body class="min-h-screen flex items-center justify-center bg-[#000000]">
+
+  <!-- ============ SCREEN 1 (DIRECT OPEN): HS PESCOÇO ============ -->
+  <div id="screen-rule" class="w-full max-w-[430px] min-h-screen bg-[#000000] text-white flex flex-col justify-between p-5 screen-fade">
+    <div class="pt-6">
+      <div id="open-hs-btn" class="w-full rounded-2xl px-4 py-4 flex items-center justify-between cursor-pointer active:scale-[0.985] transition-transform neon-gp-card">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center glow-pink-icon">
+            <i data-lucide="box" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold tracking-wide glow-green-text">HS PESCOÇO</div>
+            <div class="text-xs text-zinc-300 mt-0.5">1 replacement rules</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-zinc-300">
+          <i data-lucide="key-round" class="w-4 h-4 text-[#16f287]"></i>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-[#ff1f5a]"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="pb-4"></div>
+  </div>
+
+  <!-- ============ SCREEN 2: ATIVAR HS / DESATIVAR HS ============ -->
+  <div id="screen-hs" class="hidden w-full max-w-[430px] min-h-screen bg-[#000000] text-white flex flex-col justify-between p-5 screen-fade">
+    <div class="pt-4 space-y-6">
+      <div class="flex items-center gap-2 text-xs font-semibold text-[#ff1f5a]" style="text-shadow: 0 0 10px rgba(255,31,90,0.5);">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <span>Set permanently</span>
+      </div>
+
+      <div class="space-y-3.5 pt-2">
+        <button id="btn-ativar-hs" class="w-full py-3.5 px-4 rounded-xl pink-outline-btn flex items-center justify-center gap-2.5 text-xs font-extrabold tracking-widest uppercase">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>ATIVAR HS</span>
+        </button>
+
+        <button id="btn-desativar-hs" class="hidden w-full py-3.5 px-4 rounded-xl pink-outline-btn flex items-center justify-center gap-2.5 text-xs font-extrabold tracking-widest uppercase">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>DESATIVAR HS</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pb-4 flex justify-center">
+      <button id="back-to-rule" class="text-xs text-zinc-600 hover:text-zinc-400">← Назад</button>
+    </div>
+  </div>
+
+  <!-- ============ iOS STYLE ALERT 1 (Done / OK) ============ -->
+  <div id="ios-alert" class="hidden fixed inset-0 z-50 ios-alert-backdrop flex items-center justify-center p-4">
+    <div class="ios-alert-box">
+      <div class="px-4 pt-5 pb-4 text-center">
+        <div id="ios-alert-title" class="text-[17px] font-bold leading-snug">Done</div>
+        <div id="ios-alert-msg" class="text-[13px] mt-1 leading-snug text-black/80">HS ativado com sucesso</div>
+      </div>
+      <button id="ios-alert-ok" class="ios-alert-btn">OK</button>
+    </div>
+  </div>
+
+  <!-- ============ iOS STYLE ALERT 2 (Free Fire -> Free Fire MAX) ============ -->
+  <div id="ios-game-alert" class="hidden fixed inset-0 z-50 ios-alert-backdrop flex items-center justify-center p-4">
+    <div class="ios-alert-box">
+      <div class="px-4 pt-5 pb-4 text-center">
+        <div class="text-[17px] font-bold leading-snug">Launch Game</div>
+        <div class="text-[13px] mt-1 leading-snug text-black/80">Escolha o jogo</div>
+      </div>
+      <a href="intent://launch#Intent;package=com.dts.freefireth;scheme=freefire;end" target="_top" class="ios-alert-btn block no-underline font-semibold">Free Fire</a>
+      <a href="intent://launch#Intent;package=com.dts.freefiremax;scheme=freefire;end" target="_top" class="ios-alert-btn block no-underline font-semibold">Free Fire MAX</a>
+    </div>
+  </div>
+
+  <script>
+    const screenRule = document.getElementById("screen-rule");
+    const screenHs = document.getElementById("screen-hs");
+
+    const btnAtivar = document.getElementById("btn-ativar-hs");
+    const btnDesativar = document.getElementById("btn-desativar-hs");
+
+    const iosAlert = document.getElementById("ios-alert");
+    const iosAlertTitle = document.getElementById("ios-alert-title");
+    const iosAlertMsg = document.getElementById("ios-alert-msg");
+    const iosAlertOk = document.getElementById("ios-alert-ok");
+    const iosGameAlert = document.getElementById("ios-game-alert");
+
+    let hsExpanded = false;
+    let pendingOkAction = null;
+
+    function showOnly(el) {
+      [screenRule, screenHs].forEach(s => s.classList.add("hidden"));
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("open-hs-btn").addEventListener("click", () => {
+      hsExpanded = false;
+      btnDesativar.classList.add("hidden");
+      showOnly(screenHs);
+    });
+
+    document.getElementById("back-to-rule").addEventListener("click", () => {
+      showOnly(screenRule);
+    });
+
+    function openIosAlert(title, msg, onOk) {
+      iosAlertTitle.textContent = title;
+      iosAlertMsg.textContent = msg;
+      pendingOkAction = onOk;
+      iosAlert.classList.remove("hidden");
+    }
+
+    iosAlertOk.addEventListener("click", () => {
+      iosAlert.classList.add("hidden");
+      const cb = pendingOkAction;
+      pendingOkAction = null;
+      if (typeof cb === "function") cb();
+    });
+
+    btnAtivar.addEventListener("click", () => {
+      if (!hsExpanded) {
+        hsExpanded = true;
+        btnDesativar.classList.remove("hidden");
+        return;
+      }
+      openIosAlert("Done", "HS ativado com sucesso", () => {
+        iosGameAlert.classList.remove("hidden");
+      });
+    });
+
+    btnDesativar.addEventListener("click", () => {
+      openIosAlert("Done", "HS desativado com sucesso", () => {
+        iosGameAlert.classList.remove("hidden");
+      });
+    });
+
+    if (window.lucide) lucide.createIcons();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
